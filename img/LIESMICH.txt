@@ -1,0 +1,6 @@
+Fotos für den Prototyp (optional). Dateinamen:
+  hotel-1.jpg … hotel-10.jpg    Außenansicht/Eingang (Karte in der Ergebnisliste und Detailseite)
+  zimmer-1.jpg … zimmer-10.jpg  Zimmeransicht (Detailseite)
+Fehlt eine Datei, zeigt der Prototyp automatisch den grauen Platzhalter.
+Empfohlen: Querformat, ca. 1200 × 800 px, JPG, unter 300 KB.
+Nur Bilder mit freier Lizenz verwenden (z. B. Unsplash, Pexels) und Quellen im Anhang nennen.
