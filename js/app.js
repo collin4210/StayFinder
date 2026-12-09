@@ -225,8 +225,12 @@
       return '<button class="seg' + (cur === o[0] ? ' on' : '') + '" aria-pressed="' + (cur === o[0]) + '" data-rate="' + id + '" data-value="' + o[0] + '">' + o[1] + '</button>';
     }).join('') + '</div>';
   }
+  /* Fotos: img/hotel-<id>.jpg und img/zimmer-<id>.jpg; fehlt eine Datei, bleibt der Platzhalter */
+  function photo(h, kind, label, cls) {
+    return '<div class="photo' + (cls ? ' ' + cls : '') + '"><span>Beispielansicht</span><img src="img/' + kind + '-' + h.id + '.jpg" alt="' + esc(label + ' ' + h.name + ' (Beispielfoto, kein Maßnachweis)') + '" loading="lazy" onerror="this.remove()"></div>';
+  }
   function card(h, a) {
-    return '<article class="hcard" aria-labelledby="h' + h.id + '"><div class="photo" aria-hidden="true">Beispielansicht</div><div class="hbody">' +
+    return '<article class="hcard" aria-labelledby="h' + h.id + '">' + photo(h, 'hotel', 'Außenansicht') + '<div class="hbody">' +
       '<p class="muted small">' + stars(h.stars) + ' STAYFINDER Sterne</p><h3 id="h' + h.id + '">' + esc(h.name) + '</h3>' +
       '<p class="muted small">' + esc(h.plz + ' Köln, ' + h.district) + ' · ' + esc(h.centre) + ' vom Zentrum</p>' +
       '<p class="amen">' + esc(h.amenities.join(' · ')) + '</p>' + statusBlock(a) + ratingButtons(h.id) + '</div>' +
@@ -258,7 +262,7 @@
       '<div class="dhead"><div><p class="muted small">' + stars(h.stars) + ' STAYFINDER Sterne</p><h1>' + esc(h.name) + '</h1><p class="muted">' + esc(h.plz + ' Köln, ' + h.district) + ' · ' + esc(h.centre) + ' vom Zentrum</p>' +
       '<p class="muted small">Fiktive Testunterkunft · alle Angaben sind erfunden.</p></div><div class="score"><span class="badge">' + String(h.rating).replace('.', ',') + '</span><span>' + esc(h.word) + '<span class="muted small">' + h.reviews + ' Bewertungen</span></span></div></div>' +
       ratingButtons(h.id) +
-      '<div class="gallery"><div class="photo big" aria-hidden="true">Beispielansicht</div><aside class="book card"><h2>Dein Aufenthalt</h2><p>15.–17. Januar · 2 Nächte<br>2 Personen · 1 Zimmer</p><p class="price">' + euro(h.price) + '<span class="muted small">pro Nacht</span></p>' +
+      '<div class="gallery"><div class="gal">' + photo(h, 'hotel', 'Außenansicht', 'big') + photo(h, 'zimmer', 'Zimmeransicht', 'big') + '</div><aside class="book card"><h2>Dein Aufenthalt</h2><p>15.–17. Januar · 2 Nächte<br>2 Personen · 1 Zimmer</p><p class="price">' + euro(h.price) + '<span class="muted small">pro Nacht</span></p>' +
       '<button class="btn primary" data-action="book">Zimmer buchen</button></aside></div>' +
       '<section class="card"><h2>Allgemeine Hotelinformationen</h2><p>' + esc(h.desc) + '</p><p><strong>Ausstattung:</strong> ' + esc(h.amenities.join(' · ')) + '</p><p><strong>Zimmerbezug:</strong> Beispielzimmer ' + esc(h.room) + ' · ' + esc(SF.floorTxt(h.floor)) + '</p></section>' +
       '<section class="bf"><h2>Barrierefreiheit</h2><p>Konkrete Angaben für Zimmer ' + esc(h.room) + ', den Zugang, Schlafraum und Sanitärraum.</p>' +
@@ -329,11 +333,22 @@
     if (ui.profileOpen) html += viewProfile();
     if (ui.scenarioOpen) html += '<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="sc-title"><div class="modal"><div class="modal-head"><span></span><button class="icon" data-action="scenario-close" aria-label="Schließen">×</button></div><div class="modal-body">' + scenarioHTML() + '</div></div></div>';
     if (ui.toast) html += '<div class="toast" role="status">' + esc(ui.toast) + '</div>';
-    var focusId = document.activeElement && document.activeElement.id, selStart = document.activeElement && document.activeElement.selectionStart;
-    var scrollModal = document.querySelector('.modal-body'); var mTop = scrollModal ? scrollModal.scrollTop : 0;
+    // Fokus und Scrollpositionen merken, damit die Ansicht beim Neuzeichnen nicht springt
+    var ae = document.activeElement, focusSel = null, selStart = null;
+    if (ae && ae !== document.body && app.contains(ae)) {
+      if (ae.id) focusSel = '#' + ae.id;
+      else ['data-trip', 'data-bool', 'data-none', 'data-num', 'data-text', 'data-dec'].some(function (a) { if (ae.hasAttribute(a)) { focusSel = '[' + a + '="' + ae.getAttribute(a) + '"]'; return true; } });
+      if (!focusSel && ae.hasAttribute('data-radio')) focusSel = '[data-radio="' + ae.getAttribute('data-radio') + '"][value="' + ae.value + '"]';
+      if (!focusSel && ae.hasAttribute('data-rate')) focusSel = '[data-rate="' + ae.getAttribute('data-rate') + '"][data-value="' + ae.getAttribute('data-value') + '"]';
+      try { selStart = ae.selectionStart; } catch (e) { selStart = null; }
+    }
+    var winY = window.scrollY, oldSide = document.querySelector('.sidebar'), sideTop = oldSide ? oldSide.scrollTop : 0;
+    var oldModal = document.querySelector('.modal-body'), mTop = oldModal ? oldModal.scrollTop : 0;
     app.innerHTML = html;
+    var ns = document.querySelector('.sidebar'); if (ns) ns.scrollTop = sideTop;
     var nm = document.querySelector('.modal-body'); if (nm) nm.scrollTop = mTop;
-    if (focusId) { var el = document.getElementById(focusId); if (el) { el.focus(); try { if (selStart !== null && el.setSelectionRange) el.setSelectionRange(selStart, selStart); } catch (e) { } } }
+    window.scrollTo(0, winY);
+    if (focusSel) { var el = app.querySelector(focusSel); if (el) { el.focus({ preventScroll: true }); try { if (selStart !== null && el.setSelectionRange) el.setSelectionRange(selStart, selStart); } catch (e) { } } }
   }
 
   /* ---------- Ereignisse ---------- */
