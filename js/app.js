@@ -68,7 +68,8 @@
       '<tr><td>Zimmer nicht im Erdgeschoss</td><td>Aufzug mit Kabine von mindestens 110 × 140 cm</td></tr>' +
       '<tr><td>Türen (Eingang, Zimmer, Bad)</td><td>mindestens 90 cm Durchgangsbreite</td></tr>' +
       '<tr><td>Bewegungsfläche neben dem Bett</td><td>mindestens 150 × 150 cm</td></tr>' +
-      '<tr><td>Bewegungsfläche vor dem WC und in der Dusche</td><td>mindestens 150 × 150 cm</td></tr></tbody></table>' +
+      '<tr><td>Bewegungsfläche vor dem WC und in der Dusche</td><td>mindestens 150 × 150 cm</td></tr>' +
+      '<tr><td>Rezeption: Kommunikation auf Augenhöhe</td><td>Tresen höchstens 80 cm oder Kommunikation im Sitzen möglich</td></tr></tbody></table>' +
       '<table class="tbl"><caption>Wünschenswert – Petra kommt auch ohne zurecht</caption><tbody>' +
       '<tr><td>Unterfahrbares Waschbecken</td><td>Oberkante höchstens 80 cm, freie Höhe darunter mindestens 67 cm, freie Tiefe mindestens 30 cm</td></tr>' +
       '<tr><td>Bedienelemente (Lichtschalter, Türgriffe)</td><td>erreichbar bis höchstens 105 cm</td></tr>' +
